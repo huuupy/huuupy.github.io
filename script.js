@@ -40,6 +40,7 @@ const protocolValue = document.getElementById("protoVal");
 const connectionStatus = document.getElementById("connectionStatus");
 const probeButton = document.getElementById("pingTestBtn");
 const terminalOutput = document.getElementById("terminalOutput");
+const httpsCheckButton = document.getElementById("httpsCheckBtn");
 
 hostValue.textContent = window.location.hostname || "Local preview";
 protocolValue.textContent = window.location.protocol.replace(":", "").toUpperCase();
@@ -76,5 +77,38 @@ probeButton.addEventListener("click", async () => {
     terminalOutput.append(result);
   } finally {
     probeButton.disabled = false;
+  }
+});
+
+httpsCheckButton.addEventListener("click", async () => {
+  httpsCheckButton.disabled = true;
+  const originalLabel = "Check HTTPS Connection";
+  httpsCheckButton.firstChild.textContent = "Checking connection… ";
+
+  try {
+    const response = await fetch(window.location.href, {
+      method: "HEAD",
+      cache: "no-store",
+      credentials: "same-origin"
+    });
+
+    if (window.location.protocol === "https:" && response.ok) {
+      httpsCheckButton.firstChild.textContent = "HTTPS connection verified ";
+      connectionStatus.textContent = `HTTPS READY · HTTP ${response.status}`;
+      connectionStatus.className = "ok";
+    } else {
+      httpsCheckButton.firstChild.textContent = "Connection check failed ";
+      connectionStatus.textContent = `CHECK FAILED · HTTP ${response.status}`;
+      connectionStatus.className = "error";
+    }
+  } catch {
+    httpsCheckButton.firstChild.textContent = "Connection check failed ";
+    connectionStatus.textContent = "REQUEST FAILED";
+    connectionStatus.className = "error";
+  } finally {
+    window.setTimeout(() => {
+      httpsCheckButton.firstChild.textContent = `${originalLabel} `;
+      httpsCheckButton.disabled = false;
+    }, 2200);
   }
 });
